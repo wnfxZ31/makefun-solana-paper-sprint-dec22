@@ -14,9 +14,13 @@ Speaks agent-fun/bars-replay/v1 directly (hello / batch / done in, one reply
 per batch out). Orders decided on bar k fill at bar k+1's open per protocol.
 
 Dev grade-local (136 hourly bars, falling window): -138.75 USDC (-1.39%),
-max drawdown 1.42%, 22 trades, versus buy-and-hold -869.34 USDC. Breakout
-entries stay rare in a falling tape by design; a choppy final window is
-this variant's known weak case.
+max drawdown 1.42%, 22 trades, versus buy-and-hold -869.34 USDC — most of
+the downside was sat out in cash, and the trade count stayed well above
+the 8-trade guardrail. Breakout entries stay rare in a falling tape by
+design. Honest limitation: in a choppy, sideways final window, fresh
+24-bar highs can whipsaw — entries trigger, fail to follow through, and
+exit on the time stop or -5% stop — so choppy tape is this variant's
+known weak case.
 """
 import json
 import math
