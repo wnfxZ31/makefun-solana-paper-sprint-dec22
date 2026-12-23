@@ -26,6 +26,17 @@ import json
 import math
 import sys
 
+try:
+    # strategy.py restates these rules as pure helpers; main.py stays
+    # runnable on its own if the module is ever separated from it.
+    from strategy import PARAMETERS as _STRATEGY_PARAMETERS
+    from strategy import STRATEGY_NAME as _STRATEGY_NAME
+    from strategy import describe as _describe_strategy
+except ImportError:  # pragma: no cover - standalone fallback
+    _STRATEGY_PARAMETERS = {}
+    _STRATEGY_NAME = "Paper Sprint"
+    _describe_strategy = None
+
 # --- strategy parameters
 REBALANCE_EVERY = 4          # bars between target-weight reviews
 BREAKOUT_BARS = 24           # close must break the prior 24-bar high
@@ -261,6 +272,15 @@ def main():
         if kind == "hello":
             if msg.get("protocol") != "agent-fun/bars-replay/v1":
                 raise SystemExit("unexpected protocol: %r" % (msg.get("protocol"),))
+            # Banner goes to stderr: stdout carries only protocol replies.
+            # The agreement check guards against strategy.py drifting from
+            # the constants below; it never alters an order decision.
+            if _STRATEGY_PARAMETERS:
+                assert _STRATEGY_PARAMETERS["breakout_lookback"] == BREAKOUT_BARS
+                assert _STRATEGY_PARAMETERS["max_hold_bars"] == TIME_STOP_BARS
+                assert _STRATEGY_PARAMETERS["symbol_weight_cap"] == MAX_PER_SYMBOL
+            print(_describe_strategy() if _describe_strategy else _STRATEGY_NAME,
+                  file=sys.stderr)
             bot = Bot(msg)
         elif kind == "batch":
             if bot is None:
